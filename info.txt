@@ -1,0 +1,167 @@
+請幫我建立一個可部署的 Python Web App 專案，需求如下，請直接產出完整專案結構、程式碼、設定檔與部署檔案。
+
+【專案目標】
+建立一個使用 Python 開發的 Web App：
+1. 提供一個前台網頁，讓使用者輸入一個數字
+2. 將輸入的數字儲存到 Supabase
+3. 提供一個後台管理頁面，即時讀取 Supabase 的資料
+4. 當數字 >= 55 時，在後台明顯顯示「危險」
+5. 專案需要可部署，部署平台使用 Render
+
+【技術要求】
+1. 後端使用 Python
+2. 建議使用 FastAPI
+3. 前端可使用 Jinja2 + HTML + CSS + JavaScript
+4. 資料庫使用 Supabase
+5. 部署平台固定為 Render
+6. 專案要適合 MVP，先以簡單、穩定、易部署為主
+7. 即時更新先使用前端定時輪詢，不需要先做 websocket
+8. 程式碼需可直接執行與部署
+
+【功能需求】
+一、前台頁面
+- 提供一個輸入欄位，讓使用者輸入數字
+- 提供送出按鈕
+- 送出後，後端驗證資料格式
+- 成功後寫入 Supabase
+- 畫面顯示成功或失敗訊息
+
+二、後台管理頁
+- 可顯示最新一筆資料
+- 可顯示歷史資料列表
+- 前端每 3 秒自動更新一次
+- 若最新數字 >= 55，顯示醒目的「危險」
+- 若 < 55，顯示「正常」
+- 危險狀態請使用紅色醒目樣式
+
+三、資料表設計
+請在 Supabase 使用一張資料表，例如：
+table name: number_logs
+
+欄位建議：
+- id: bigint, primary key, auto increment
+- value: integer, not null
+- status: text, not null
+- created_at: timestamp with time zone, default now()
+
+邏輯：
+- 當 value >= 55 時，status = 'danger'
+- 否則 status = 'normal'
+
+【API需求】
+請建立以下 API：
+1. POST /api/numbers
+   - 接收數字
+   - 驗證格式
+   - 寫入 Supabase
+   - 回傳成功結果
+
+2. GET /api/numbers
+   - 讀取最近的資料列表
+   - 回傳 JSON
+
+3. GET /api/latest
+   - 讀取最新一筆資料
+   - 回傳 JSON
+   - 給後台輪詢使用
+
+【頁面需求】
+請建立以下頁面：
+1. /
+   - 前台輸入頁
+   - 表單可輸入數字並送出
+
+2. /admin
+   - 後台管理頁
+   - 顯示最新數值、狀態、歷史資料表格
+   - 自動輪詢 /api/latest 與 /api/numbers
+
+【安全需求】
+- 先實作簡易後台保護
+- 可使用 HTTP Basic Auth 保護 /admin
+- 不需要做完整會員系統
+- 不可將 Supabase service role key 暴露在前端
+- 所有敏感資訊必須使用環境變數
+
+【Supabase 串接要求】
+請使用 Python 方式串接 Supabase，並將 Supabase URL 與 Key 放在 .env 中，例如：
+- SUPABASE_URL
+- SUPABASE_KEY
+- ADMIN_USERNAME
+- ADMIN_PASSWORD
+
+請提供：
+1. .env.example
+2. Supabase 建表 SQL
+3. Python 讀寫 Supabase 的 service 層
+
+【專案結構要求】
+請產出清楚的專案目錄，建議如下：
+
+project/
+├─ app/
+│  ├─ main.py
+│  ├─ routes/
+│  │  ├─ web.py
+│  │  └─ api.py
+│  ├─ services/
+│  │  └─ supabase_service.py
+│  ├─ templates/
+│  │  ├─ index.html
+│  │  └─ admin.html
+│  └─ static/
+│     ├─ css/
+│     └─ js/
+├─ requirements.txt
+├─ render.yaml
+├─ .env.example
+└─ README.md
+
+【部署要求】
+部署平台使用 Render，請一併產出：
+1. requirements.txt
+2. render.yaml
+3. 啟動指令說明
+4. README.md，內容需包含：
+   - 本機啟動方式
+   - Supabase 建立方式
+   - 環境變數設定方式
+   - Render 部署步驟
+
+【Render 部署設定】
+請以 FastAPI 可部署到 Render 為前提設計：
+- Build Command: pip install -r requirements.txt
+- Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+若需要 render.yaml，請直接產出可用版本。
+
+【程式要求】
+1. 程式要可直接執行
+2. 盡量模組化
+3. 加上基本錯誤處理
+4. 輸入資料必須驗證
+5. HTML 頁面要簡潔可用即可
+6. 後台頁面需清楚顯示：
+   - 最新數值
+   - 狀態（正常 / 危險）
+   - 歷史紀錄表格
+7. 後台資料更新請使用 JavaScript 定時抓 API
+
+【輸出要求】
+請直接輸出完整內容，不要只講解概念。
+請依序提供：
+1. 專案目錄結構
+2. 各檔案完整程式碼
+3. Supabase SQL
+4. .env.example
+5. requirements.txt
+6. render.yaml
+7. README.md
+8. Render 部署步驟
+
+【補充要求】
+- 以可實際上線為目標
+- 不要省略關鍵檔案
+- 不要只給片段程式碼
+- 請確保整體可運作
+- 預設只做 MVP，不需要額外加入複雜功能

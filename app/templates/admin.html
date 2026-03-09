@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理 - Number Monitor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="container full-width">
+        <header>
+            <h1>後台管理系統</h1>
+            <span class="user-info">目前使用者：{{ username }}</span>
+        </header>
+
+        <div class="monitor-grid">
+            <!-- 最新狀態卡片 -->
+            <div class="card monitor-card">
+                <h2>最新數據</h2>
+                <div id="latestValue" class="value-display">
+                    {% if latest %}{{ latest.value }}{% else %}--{% endif %}
+                </div>
+                <div id="statusBadge"
+                    class="badge {% if latest and latest.status == 'danger' %}danger{% elif latest %}normal{% endif %}">
+                    {% if latest %}
+                    {% if latest.status == 'danger' %}危險{% else %}正常{% endif %}
+                    {% else %}
+                    待機中
+                    {% endif %}
+                </div>
+                <p class="update-time">最後更新於：<span id="lastUpdated">剛剛</span></p>
+            </div>
+
+            <!-- 歷史列表 -->
+            <div class="card table-card">
+                <h2>歷史紀錄 (最近 20 筆)</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID辨識碼</th>
+                                <th>數值</th>
+                                <th>狀態</th>
+                                <th>時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            {% for item in history %}
+                            <tr class="{% if item.status == 'danger' %}row-danger{% endif %}">
+                                <td>{{ item.id }}</td>
+                                <td>{{ item.value }}</td>
+                                <td>{{ '危險' if item.status == 'danger' else '正常' }}</td>
+                                <td>{{ item.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+
+</html>

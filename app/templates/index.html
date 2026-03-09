@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數字提交 - Number Monitor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>提交數字</h1>
+        <p>請輸入一個數字並送出</p>
+        
+        <form id="numberForm" class="card">
+            <div class="form-group">
+                <label for="numberInput">數值：</label>
+                <input type="number" id="numberInput" required placeholder="請輸入整數">
+            </div>
+            <button type="submit" id="submitBtn">送出</button>
+        </form>
+
+        <div id="message" class="message hidden"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('numberForm');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const val = document.getElementById('numberInput').value;
+            
+            submitBtn.disabled = true;
+            messageDiv.className = 'message';
+            messageDiv.textContent = '提交中...';
+            messageDiv.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/numbers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: parseInt(val) })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messageDiv.classList.add('success');
+                    messageDiv.textContent = '成功！資料已寫入。';
+                    form.reset();
+                } else {
+                    messageDiv.classList.add('error');
+                    messageDiv.textContent = '失敗：' + (result.detail || '未知錯誤');
+                }
+            } catch (err) {
+                messageDiv.classList.add('error');
+                messageDiv.textContent = '網路錯誤，請稍後再試。';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
